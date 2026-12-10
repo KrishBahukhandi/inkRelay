@@ -1,29 +1,5 @@
-const series = [
-  ['Ghost Frequency','Sci-Fi','Mystery','Dead Air','A rooftop courier picks up a forbidden transmission. The voice on the other end belongs to her missing brother.',['At midnight, every antenna in Ward Nine went quiet. All except the one on Nao’s roof.','Three clicks. A pause. Two clicks. Nobody else knew the knock they used as kids.','“Nao, if you hear this, leave the dial where it is.” Her hand froze. She had buried that voice a year ago.']],
-  ['Hollow Grove','Fantasy','Mystery','The White Stag','A shrine keeper follows a white stag into a forest that has started forgetting its own paths.',['Toru counted seven stone steps on the way into the grove. On the way out there were six.','A white stag stood where the last step should have been. From its antlers hung the shrine’s missing bell.','He rang it once. Somewhere beneath his feet, a child answered.']],
-  ['Full Court Static','Sports','Drama','One More Shot','With one possession left, a streetball regular hears the rhythm that his team has been missing.',['The gym clock died with nine seconds left. Nobody on the court stopped moving.','Ivo could hear his teammate tapping a sneaker behind him. Two taps meant open. Three meant trust me.','For the first time all season, he let the shot go. Behind his shoulder, two hands caught the pass.']],
-  ['Letters in Bloom','Romance','Drama','Return Address','A letter delivered ten springs late brings two strangers back to the same cherry tree.',['Emi found the envelope in the crook of the cherry tree. The rain had spared a single line of ink.','“Meet me when the petals fall.” No date. No name. Just the old station stamp.','On the platform, someone held a second envelope. “I thought I was the only one who came back.”']],
-  ['Ashen Blade','Action','Fantasy','A Debt of Ash','A wandering swordsman returns to the village that once paid him to disappear.',['At the village gate, nobody asked for his sword. They asked for his name.','He took off his straw hat. The child holding the ledger turned to a page that had been cut in half.','“You paid your debt,” she said. “Now we need to pay ours.”']],
-  ['Lunar Drift','Sci-Fi','Adventure','The Footprint','A lunar surveyor finds a set of footprints leading away from an unopened rescue capsule.',['The capsule seal was intact. The dust outside held six fresh footprints.','Ari measured the tread against her own boot. A perfect match, down to the nick at the heel.','Her radio lit up. “Walk backwards,” said her own voice. “You’ll see where we started.”']]
-];
-const published = {
-  6: {
-    author: 'Eiichiro Oda',
-    cover: 'https://d28hgpri8am2if.cloudfront.net/book_images/cvr9781569319017_9781569319017_hr.jpg',
-    chapters: 'https://www.viz.com/shonenjump/chapters/one-piece?locale=en',
-    first: 'https://www.viz.com/shonenjump/one-piece-chapter-1/chapter/5090?action=read'
-  },
-  7: {
-    author: 'Tatsuya Endo',
-    cover: 'https://d28hgpri8am2if.cloudfront.net/book_images/onix/cvr9781974715466/spy-x-family-vol-1-9781974715466_hr.jpg',
-    chapters: 'https://www.viz.com/shonenjump/chapters/spy-x-family?locale=en',
-    first: 'https://www.viz.com/shonenjump/spy-x-family-chapter-1/chapter/19255?action=read'
-  }
-};
-series.push(
-  ['One Piece','Adventure','Action',null,'Monkey D. Luffy sets sail to find the treasure called the One Piece. His first challenge is finding a crew willing to chase the same impossible dream.'],
-  ['Spy x Family','Comedy','Action',null,'A spy needs a family for his next assignment. He recruits a wife who secretly works as an assassin and a daughter who can read both their minds.']
-);
+const series = [...featuredData.originals, ...featuredData.popular];
+const published = featuredData.published;
 extendCatalogue(series);
 const catalogueOrder = [...hosted.keys(),6,7,0,1,2,3,4,5,...partners.keys()];
 
@@ -77,7 +53,48 @@ function home(){return hero()+'<div class="directory-strip"><b>'+series.length.t
 function library(){return '<h1 class="pagehead">My library</h1><p class="meta">Saved on this browser</p>'+ (saved.length?shelf('Saved series',saved):'<div class="empty">Your shelf is ready. Add a series to keep it here. <a class="see" href="#discover">Explore the catalogue</a></div>')+Object.keys(progress).map(Number).sort((a,b)=>progress[b].at-progress[a].at).map(i=>'<a class="entry" href="'+(hosted.has(i)?'#comic/'+i+'/'+progress[i].episode:'#read/'+i)+'/'+progress[i].panel+'"><b>'+title(i)+'</b><span>'+ (progress[i].done?'Read again':'Resume · '+(hosted.has(i)?'Page ':'Panel ')+progress[i].panel)+'</span></a>').join('')+(saved.length&&related().length?shelf('For your shelf',related()):'')}
 function detail(i){if(hosted.has(i))return hostedDetail(i);if(partners.has(i))return externalDetail(i);if(published[i])return publishedDetail(i);const s=series[i];return '<a class="back" href="#discover">Discover / Series</a><section class="detail"><img src="'+art(i)+'" alt="'+title(i)+' cover"><div><div class="eyebrow">InkRelay original</div><h1 class="pagehead">'+title(i)+'</h1><div class="tags"><span>'+s[1]+'</span><span>'+s[2]+'</span></div><p>'+s[4]+'</p>'+bookmark(i)+'</div></section><h2>Chapters</h2><a class="entry" href="#read/'+i+'/'+(progress[i]?.panel||1)+'"><b>01 &nbsp; '+s[3]+'</b><span>Read preview</span></a>'}
 function reader(i,p){if(hosted.has(i)||partners.has(i))return detail(i);if(published[i])return publishedDetail(i);const s=series[i];progress[i]={...progress[i],panel:p,at:Date.now()};persist('progress',progress);return '<article class="read"><a class="back" href="#series/'+i+'">'+title(i)+' / Chapter 1</a><h1>'+s[3]+'</h1><div class="meta">Chapter preview · Panel '+p+' of 3</div><div class="comic"><div class="panel"><img src="'+(i===0?'art/panel'+p+'.webp':art(i))+'" alt="Illustration from '+title(i)+'" style="object-position:center '+([25,50,75][p-1])+'%"><p>'+s[5][p-1]+'</p></div></div><div class="rowhead"><a class="btn" href="'+(p>1?'#read/'+i+'/'+(p-1):'#series/'+i)+'">'+(p>1?'Previous panel':'Series details')+'</a>'+(p<3?'<a class="btn primary" href="#read/'+i+'/'+(p+1)+'">Next panel</a>':'<button class="btn primary" data-finish="'+i+'">Finish chapter</button>')+'</div></article>'}
-function render(){const parts=location.hash.slice(1).split('/');const page=parts[0]||'home';let value='';try{value=decodeURIComponent(parts.slice(1).join('/'))}catch{}const i=Number(parts[1]);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(['series','read','search'].includes(page)?'discover':page)));input.value=page==='search'?value:'';let view;if(page==='library')view=library();else if((page==='read'||page==='series')&&series[i])view=page==='series'?detail(i):reader(i,Math.min(3,Math.max(1,parseInt(parts[2])||1)));else if(page==='comic'&&hosted.has(i))view=comicReader(i,Number(parts[2]),parseInt(parts[3]));else if(page==='discover'||page==='search')view=directoryView(page,parts);else view=home();app.innerHTML=view;document.title=(series[i]&&['series','read'].includes(page)?title(i):page.charAt(0).toUpperCase()+page.slice(1))+' · InkRelay'}
-app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.save!==undefined){const i=Number(b.dataset.save);saved=saved.includes(i)?saved.filter(n=>n!==i):[...saved,i];persist('library',saved);b.outerHTML=bookmark(i);toast(saved.includes(i)?'Added to your library':'Removed from your library')}if(b.dataset.feature!==undefined){feature=Number(b.dataset.feature);render()}if(b.dataset.finish!==undefined){const i=Number(b.dataset.finish);progress[i]={panel:1,done:true,at:Date.now()};persist('progress',progress);location.hash='library';toast('Chapter completed')}});document.querySelector('#search').onsubmit=e=>{e.preventDefault();location.hash=input.value.trim()?'search/'+encodeURIComponent(input.value.trim()):'discover';input.blur()};window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});window.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus()}});render();
+// Published documents have real paths. Private and interactive views stay
+// in app/, which also accepts bookmarks created by the original hash router.
+function publicPath(fragment) {
+  const [kind, value, item, page] = fragment.slice(1).split('/');
+  let label;
+  try { label = decodeURIComponent(value || ''); } catch { return 'discover/'; }
+  if (kind === 'home' || !kind) return './';
+  if (kind === 'series') return publicRoutes.titles[value] || 'discover/';
+  if (kind === 'comic') {
+    const chapter = publicRoutes.episodes[value]?.[item];
+    return chapter ? chapter + (Number(page) > 1 ? '#page-' + Number(page) : '') : publicRoutes.titles[value] || 'discover/';
+  }
+  if (kind === 'discover') {
+    const collection = (!label || label === 'All') ? 'discover/' : publicRoutes.collections[label];
+    if (collection) return collection + (Number(item) > 1 ? 'page/' + Number(item) + '/' : '');
+  }
+  return 'app/' + fragment;
+}
+function navigateLegacy() {
+  const destination = new URL(publicPath(location.hash), document.baseURI);
+  if (destination.href !== location.href) {
+    location.replace(destination.href);
+    return true;
+  }
+  return false;
+}
+function setPublicLinks() {
+  for (const a of app.querySelectorAll('a[href^="#"]')) {
+    a.setAttribute('href', publicPath(a.getAttribute('href')));
+  }
+}
+
+const homeTitle = document.title;
+function render(){
+  if (location.hash && navigateLegacy()) return;
+const parts=location.hash.slice(1).split('/');const page=parts[0]||'home';let value='';try{value=decodeURIComponent(parts.slice(1).join('/'))}catch{}const i=Number(parts[1]);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(['series','read','search'].includes(page)?'discover':page)));input.value=page==='search'?value:'';let view;if(page==='library')view=library();else if((page==='read'||page==='series')&&series[i])view=page==='series'?detail(i):reader(i,Math.min(3,Math.max(1,parseInt(parts[2])||1)));else if(page==='comic'&&hosted.has(i))view=comicReader(i,Number(parts[2]),parseInt(parts[3]));else if(page==='filters')view=directoryView('discover',['discover']);else if(page==='discover'||page==='search')view=directoryView(page,parts);else view=home();app.innerHTML=view;setPublicLinks();document.title=page==='home'?homeTitle:(series[i]&&['series','read'].includes(page)?title(i):page.charAt(0).toUpperCase()+page.slice(1))+' · InkRelay'}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.save!==undefined){const i=Number(b.dataset.save);saved=saved.includes(i)?saved.filter(n=>n!==i):[...saved,i];persist('library',saved);b.outerHTML=bookmark(i);toast(saved.includes(i)?'Added to your library':'Removed from your library')}if(b.dataset.feature!==undefined){feature=Number(b.dataset.feature);render()}if(b.dataset.finish!==undefined){const i=Number(b.dataset.finish);progress[i]={panel:1,done:true,at:Date.now()};persist('progress',progress);location.hash='library';toast('Chapter completed')}});window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});window.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus()}});
+if (document.body.dataset.view === 'utility' && !location.hash) {
+  const query = new URLSearchParams(location.search).get('q');
+  const route = query?.trim() ? '#search/'+encodeURIComponent(query.trim()) : '#filters';
+  history.replaceState(null,'',new URL('app/'+route,document.baseURI));
+}
+render();
 
 document.addEventListener('error', e => { if(e.target.matches?.('.published-cover img'))e.target.hidden=true },true);

@@ -17,7 +17,15 @@ Open http://localhost:8000. The build unpacks the included comic images, verifie
 
 Connect this repository to a static host with Python 3 available. Use the repository root as the working directory, `python3 build.py` as the build command, and `dist` as the publish directory. You can also build locally and upload the contents of `dist/` to an ordinary web server.
 
-To use your own domain, add the exact hostname to the hosting project. At your DNS provider, set the record requested by that host. The site uses hash-based routes and relative asset paths and can also run under a subdirectory.
+The production hostname is `inkrelay.bahukhandi-labs.com`. Add it to the host and point its DNS record to the value supplied by the host. Enable HTTPS, choose this hostname as the primary domain, and redirect any public deployment aliases to it. Serve directory indexes normally and configure the generated `404.html` with a real HTTP 404 status for missing paths.
+
+## Search and sharing
+
+The build generates HTML for each series, hosted reading unit, guide and directory page. Links work on a static host without rewrite rules. The search and personal library run under `app/`. Legacy hash bookmarks resolve to the corresponding new page in a browser.
+
+- The production build writes canonical URLs, social previews, structured data, `robots.txt` and `sitemap.xml`. Original and editorial pages are eligible for indexing. Basic publisher listings are searchable within InkRelay and carry a `noindex` directive.
+- To build for a different production URL or a subdirectory, set `SITE_URL` to the complete public address before running the build. Use `SITE_INDEXING=off` for preview builds.
+- Once the domain is serving the production build, verify ownership in Google Search Console and submit `https://inkrelay.bahukhandi-labs.com/sitemap.xml`. Use URL Inspection on the homepage, a guide and a hosted comic to check what Google can fetch.
 
 ## Repository contents
 

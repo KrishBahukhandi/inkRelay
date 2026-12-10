@@ -4,6 +4,8 @@ from tempfile import TemporaryDirectory
 import shutil
 import zipfile
 
+from seo import generate
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -30,6 +32,7 @@ def build():
         for page in pages:
             if not (site / page).is_file():
                 raise FileNotFoundError(page)
+        generate(site)
         output = ROOT / "dist"
         if output.exists():
             output.rename(Path(temporary) / "previous")
